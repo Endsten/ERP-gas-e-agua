@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Depósito Sirinhaém</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  </head>
+  <body
+    class="bg-slate-900 text-white flex items-center justify-center min-h-screen p-6"
+  >
+    <div
+      class="w-full max-w-md bg-slate-800 p-8 rounded-[2.5rem] border border-slate-700 shadow-2xl"
+    >
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-black text-blue-500 tracking-tight">
+          🔥 Uá Gás & Água 💧
+        </h1>
+        <p class="text-slate-400 text-sm mt-2">
+          Acesse sua conta para continuar
+        </p>
+      </div>
+
+      <form id="login-form" class="space-y-6">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-2"
+            >Usuário</label
+          >
+          <input
+            type="text"
+            id="usuario"
+            required
+            class="w-full bg-slate-900 border-none p-4 rounded-2xl text-white focus:ring-2 focus:ring-blue-500 outline-none"
+            placeholder="Seu login"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-2"
+            >Senha</label
+          >
+          <input
+            type="password"
+            id="senha"
+            required
+            class="w-full bg-slate-900 border-none p-4 rounded-2xl text-white focus:ring-2 focus:ring-blue-500 outline-none"
+            placeholder="••••••••"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full bg-blue-600 hover:bg-blue-500 py-5 rounded-[1.5rem] font-black uppercase tracking-widest transition-all active:scale-95 shadow-xl shadow-blue-600/20"
+        >
+          ENTRAR NO SISTEMA
+        </button>
+      </form>
+    </div>
+
+    <script>
+      if (localStorage.getItem("user")) {
+        window.location.href = "/index.html";
+      }
+
+      document
+        .getElementById("login-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const usuario = document.getElementById("usuario").value;
+          const senha = document.getElementById("senha").value;
+
+          try {
+            const res = await fetch("/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ usuario, senha }),
+            });
+
+            if (res.ok) {
+              const user = await res.json();
+              localStorage.setItem("user", JSON.stringify(user));
+
+              Swal.fire({
+                icon: "success",
+                title: `Bem-vindo, ${user.nome}!`,
+                timer: 1500,
+                showConfirmButton: false,
+              }).then(() => {
+                window.location.href = "/index.html";
+              });
+            } else {
+              Swal.fire("Erro", "Usuário ou senha incorretos", "error");
+            }
+          } catch (err) {
+            Swal.fire("Erro", "Falha na接続中にエラーが発生しました", "error");
+          }
+        });
+    </script>
+  </body>
+</html>

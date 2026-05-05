@@ -1,0 +1,41 @@
+{
+  "name": "erp-gas-agua",
+  "version": "1.0.0",
+  "description": "Sistema PDV Gás e Água",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch server.ts",
+    "db:seed": "prisma db seed",
+    "build": "tsc",
+    "package": "npx prisma generate && npm run build && pkg . --targets node18-win-x64 --output dist/UaGasAgua.exe"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^18.0.0",
+    "@types/bcrypt": "^5.0.2",
+    "pkg": "^5.8.1",
+    "prisma": "^6.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "@fastify/cors": "^8.5.0",
+    "@fastify/static": "^6.12.0",
+    "@prisma/client": "^6.0.0",
+    "fastify": "^4.26.0",
+    "bcrypt": "^5.1.1"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "pkg": {
+    "assets": [
+      "public/**/*",
+      "prisma/schema.prisma",
+      "node_modules/.prisma/client/*.node"
+    ]
+  },
+  "bin": "dist/server.js"
+}

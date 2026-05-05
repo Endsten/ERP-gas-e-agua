@@ -1,0 +1,41 @@
+// Configuração padrão do banco (SQLite)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Usuario {
+  id      String  @id @default(uuid())
+  nome    String
+  usuario String  @unique
+  senha   String
+  ativo   Boolean @default(true)
+  vendas  Venda[]
+}
+
+model Produto {
+  id           String  @id @default(uuid())
+  nome         String  // Ex: "Botijão 13kg"
+  categoria    String  @unique // "Gás" ou "Água"
+  preco        Float
+  estoqueCheio Int     @default(0)
+  estoqueVazio Int     @default(0)
+  vendas       Venda[]
+}
+
+model Venda {
+  id         String   @id @default(uuid())
+  data       DateTime @default(now())
+  quantidade Int
+  total      Float
+  
+  produto    Produto @relation(fields: [produtoId], references: [id])
+  produtoId  String
+  
+  usuario    Usuario @relation(fields: [usuarioId], references: [id])
+  usuarioId  String
+}

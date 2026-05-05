@@ -1,0 +1,24 @@
+# Dependências
+node_modules/
+
+# Build e Binários
+dist/
+*.exe
+*.tsbuildinfo
+
+# Banco de Dados (SQLite local)
+prisma/dev.db
+prisma/dev.db-journal
+
+# Variáveis de Ambiente (Segurança)
+.env
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor
+.vscode/
+.idea/
+*.swp

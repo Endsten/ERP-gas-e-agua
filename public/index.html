@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PDV - Depósito Sirinhaém</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  </head>
+
+  <body class="bg-slate-900 text-white p-6">
+    <div class="max-w-6xl mx-auto">
+      <header class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-black text-blue-500 tracking-tight">
+          🔥 Uá Gás & Água 💧
+        </h1>
+
+        <div class="flex items-center gap-4">
+          <span
+            id="user-display"
+            class="hidden md:inline text-slate-400 text-sm font-medium"
+          ></span>
+
+          <a
+            href="/relatorio.html"
+            id="btn-relatorio"
+            class="hidden bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl text-sm font-bold transition border border-slate-700 flex items-center gap-2"
+          >
+            📊 Relatórios
+          </a>
+
+          <a
+            href="/admin.html"
+            id="btn-admin"
+            class="hidden bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 shadow-lg shadow-blue-900/20 text-white"
+          >
+            ⚙️ Painel Admin
+          </a>
+
+          <button
+            onclick="logout()"
+            class="text-slate-500 hover:text-red-400 transition text-xl"
+            title="Sair"
+          >
+            🚪
+          </button>
+        </div>
+      </header>
+
+      <div
+        id="vendedor-section"
+        class="mb-10 bg-slate-800 p-6 rounded-3xl border border-slate-700 shadow-2xl ring-1 ring-white/5"
+      >
+        <label
+          class="block text-xs font-black text-slate-500 mb-2 uppercase tracking-widest leading-none"
+        >
+          Vendedor Responsável
+        </label>
+        <select
+          id="select-vendedor"
+          class="w-full bg-slate-900 border-none p-4 rounded-2xl text-lg font-bold text-white focus:ring-2 focus:ring-blue-500 cursor-pointer appearance-none"
+        >
+          <option value="">Carregando vendedores...</option>
+        </select>
+      </div>
+
+      <div
+        id="container-produtos"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
+      ></div>
+
+      <!-- REGISTROS DO DIA PARA O VENDEDOR -->
+      <div class="mt-16 bg-slate-800/50 p-8 rounded-[2.5rem] border border-slate-700 shadow-2xl">
+        <h2 class="text-xl font-black mb-6 flex items-center gap-2">
+          <span class="text-blue-500">📋</span> MEUS REGISTROS DE HOJE
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="text-xs uppercase text-slate-500 border-b border-slate-700">
+                <th class="py-3 px-4">Hora</th>
+                <th class="py-3 px-4">Produto</th>
+                <th class="py-3 px-4 text-center">Qtd</th>
+                <th class="py-3 px-4 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody id="minhas-vendas-corpo" class="text-sm">
+              <!-- Preenchido via JS -->
+            </tbody>
+            <tfoot>
+              <tr class="font-bold text-white border-t border-slate-700">
+                <td colspan="3" class="py-4 px-4 text-right">Total:</td>
+                <td id="minhas-vendas-total" class="py-4 px-4 text-right text-emerald-400">R$ 0.00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Validação de Sessão
+      const userData = JSON.parse(localStorage.getItem("user"));
+      if (!userData) {
+        window.location.href = "/login.html";
+      }
+
+      // Configuração da UI baseada no cargo
+      document.getElementById("user-display").textContent =
+        `Olá, ${userData.nome}`;
+      if (userData.cargo === "ADMIN") {
+        document.getElementById("btn-relatorio").classList.remove("hidden");
+        document.getElementById("btn-admin").classList.remove("hidden");
+      } else {
+        document.getElementById("vendedor-section").classList.add("hidden");
+      }
+
+      // Persistência do Vendedor Selecionado (para Admins)
+      if (userData && userData.cargo === "ADMIN") {
+        document
+          .getElementById("select-vendedor")
+          .addEventListener("change", (e) => {
+            localStorage.setItem("lastSelectedVendedor", e.target.value);
+          });
+      }
+
+      function logout() {
+        localStorage.removeItem("user");
+        window.location.href = "/login.html";
+      }
+
+      async function carregarDados() {
+        try {
+          // Carregar Vendedores apenas se for Admin
+          if (userData.cargo === "ADMIN") {
+            const resV = await fetch("/vendedores-lista");
+            const vendedores = await resV.json();
+            const select = document.getElementById("select-vendedor");
+            select.innerHTML =
+              '<option value="">Selecione um Vendedor</option>';
+            vendedores.forEach((v) => {
+              select.innerHTML += `<option value="${v.id}">${v.nome}</option>`;
+            });
+
+            // Restaura o último vendedor selecionado
+            const lastVendedor = localStorage.getItem("lastSelectedVendedor");
+            if (lastVendedor) select.value = lastVendedor;
+          }
+
+          // Carregar Produtos
+          const resP = await fetch("/produtos");
+          const produtos = await resP.json();
+          const container = document.getElementById("container-produtos");
+          container.innerHTML = "";
+          let itensEstoqueBaixo = [];
+
+          produtos.forEach((p) => {
+            const isLowStock = p.estoqueCheio < 15;
+            if (isLowStock) itensEstoqueBaixo.push(p.categoria);
+
+            container.innerHTML += `
+              <div class="bg-slate-800 p-8 rounded-[2.5rem] border border-slate-700 shadow-2xl hover:border-blue-500/50 transition-all duration-300 group">
+                <div class="flex justify-between items-start mb-4">
+                  <span class="text-5xl group-hover:scale-110 transition-transform">${p.categoria === "Gás" ? "🔥" : "💧"}</span>
+                  <span class="bg-slate-900 ${isLowStock ? 'text-red-500 border-red-500/40' : 'text-emerald-400 border-emerald-500/20'} px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border transition-colors">
+                    ${p.estoqueCheio} DISPONÍVEIS
+                  </span>
+                </div>
+                <h2 class="text-2xl font-black mb-1 uppercase tracking-tight">${p.nome}</h2>
+                <p class="text-5xl font-black text-white mb-8 font-mono tracking-tighter">R$ ${p.preco.toFixed(2)}</p>
+                
+                <div class="flex items-center gap-3 mb-6">
+                  <label class="text-xs font-black text-slate-500 uppercase">Qtd:</label>
+                  <input type="number" id="qtd-${p.id}" value="1" min="1" 
+                         class="w-full bg-slate-900 border-none p-3 rounded-xl text-center text-xl font-bold focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+
+                <button 
+                  onclick="vender('${p.id}', ${p.preco})" 
+                  class="w-full bg-blue-600 hover:bg-blue-500 py-5 rounded-[1.5rem] font-black uppercase tracking-widest transition-all active:scale-95 shadow-xl shadow-blue-600/20">
+                  REGISTRAR VENDA
+                </button>
+              </div>
+            `;
+          });
+
+          if (itensEstoqueBaixo.length > 0) {
+            Swal.fire({
+              toast: true,
+              position: 'top-end',
+              icon: 'warning',
+              title: 'Atenção: Estoque Baixo!',
+              text: `Itens com menos de 15 unidades: ${itensEstoqueBaixo.join(', ')}`,
+              showConfirmButton: false,
+              timer: 4000
+            });
+          }
+
+          carregarMinhasVendas();
+        } catch (err) {
+          console.error("Erro ao carregar dados:", err);
+        }
+      }
+
+      async function carregarMinhasVendas() {
+        try {
+          const res = await fetch(`/vendas-vendedor-hoje/${userData.id}`);
+          const vendas = await res.json();
+          const corpo = document.getElementById("minhas-vendas-corpo");
+          const totalTxt = document.getElementById("minhas-vendas-total");
+          
+          corpo.innerHTML = "";
+          let totalGeral = 0;
+
+          vendas.forEach(v => {
+            totalGeral += v.total;
+            corpo.innerHTML += `
+              <tr class="border-b border-slate-700/50 text-slate-300">
+                <td class="py-3 px-4">${new Date(v.data).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</td>
+                <td class="py-3 px-4 font-bold text-white">${v.produto.nome}</td>
+                <td class="py-3 px-4 text-center">${v.quantidade}</td>
+                <td class="py-3 px-4 text-right">R$ ${v.total.toFixed(2)}</td>
+              </tr>
+            `;
+          });
+          totalTxt.textContent = `R$ ${totalGeral.toFixed(2)}`;
+        } catch (err) { console.error("Erro ao carregar minhas vendas", err); }
+      }
+
+      async function vender(produtoId, preco) {
+        const usuarioId =
+          userData.cargo === "ADMIN"
+            ? document.getElementById("select-vendedor").value
+            : userData.id;
+
+        if (!usuarioId) {
+          return Swal.fire("Ops!", "Selecione o vendedor primeiro", "warning");
+        }
+
+        const qtdInput = document.getElementById(`qtd-${produtoId}`);
+        const quantidade = parseInt(qtdInput.value);
+
+        if (isNaN(quantidade) || quantidade <= 0) {
+          return Swal.fire("Erro", "Informe uma quantidade válida", "error");
+        }
+
+        try {
+          const res = await fetch("/vender", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              produtoId,
+              usuarioId,
+              quantidade: quantidade,
+              total: preco * quantidade,
+            }),
+          });
+
+          if (res.ok) {
+            Swal.fire({
+              icon: "success",
+              title: "Venda realizada!",
+              timer: 800,
+              showConfirmButton: false,
+            }).then(() => {
+              qtdInput.value = 1; // Reseta a quantidade após vender
+              carregarDados();
+            });
+          } else {
+            const errorData = await res.json();
+            Swal.fire("Erro", errorData.error || "Erro na venda", "error");
+          }
+        } catch (err) {
+          Swal.fire("Erro", "Não foi possível conectar ao servidor", "error");
+        }
+      }
+
+      carregarDados();
+    </script>
+  </body>
+</html>

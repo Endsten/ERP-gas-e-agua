@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Uá Gás & Água - Painel Administrativo</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      /* Custom scrollbar for better aesthetics */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #555;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-100 font-sans antialiased">
+    <div class="min-h-screen flex flex-col">
+      <!-- Header -->
+      <header class="bg-blue-600 text-white p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+          <h1 class="text-2xl font-bold">Painel Administrativo</h1>
+          <nav>
+            <a href="/" class="text-white hover:text-blue-200 mr-4">PDV</a>
+            <button
+              id="logoutBtn"
+              class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded"
+            >
+              Sair
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-grow container mx-auto p-4">
+        <div class="flex gap-4 mb-6">
+          <button
+            onclick="switchTab('vendedores')"
+            id="tabVendedores"
+            class="text-2xl font-bold border-b-4 border-blue-600 px-2 py-1"
+          >
+            Vendedores
+          </button>
+          <button
+            onclick="switchTab('produtos')"
+            id="tabProdutos"
+            class="text-2xl font-bold border-b-4 border-transparent text-gray-400 px-2 py-1 hover:text-gray-600"
+          >
+            Produtos
+          </button>
+        </div>
+
+        <!-- SEÇÃO DE VENDEDORES -->
+        <div id="sectionVendedores">
+          <h2 class="text-xl font-semibold text-gray-800 mb-4">
+            Gerenciamento de Vendedores
+          </h2>
+
+          <div class="bg-white shadow-lg rounded-lg p-6 mb-8">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-xl font-semibold text-gray-700">
+                Lista de Vendedores
+              </h3>
+              <button
+                onclick="openCreateModal()"
+                class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded flex items-center gap-2"
+              >
+                <span>➕</span> Novo Vendedor
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full bg-white">
+                <thead>
+                  <tr>
+                    <th
+                      class="py-2 px-4 border-b border-gray-200 bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+                    >
+                      Nome
+                    </th>
+                    <th
+                      class="py-2 px-4 border-b border-gray-200 bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+                    >
+                      Login
+                    </th>
+                    <th
+                      class="py-2 px-4 border-b border-gray-200 bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+                    >
+                      Status
+                    </th>
+                    <th
+                      class="py-2 px-4 border-b border-gray-200 bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+                    >
+                      Ações
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="vendedoresTableBody">
+                  <!-- Vendedores serão carregados aqui -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEÇÃO DE PRODUTOS -->
+        <div id="sectionProdutos" class="hidden">
+          <h2 class="text-xl font-semibold text-gray-800 mb-4">
+            Gerenciamento de Estoque e Preços
+          </h2>
+          <div class="bg-white shadow-lg rounded-lg p-6">
+            <div class="overflow-x-auto">
+              <table class="min-w-full bg-white">
+                <thead>
+                  <tr>
+                    <th
+                      class="py-2 px-4 border-b border-gray-200 bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase"
+                    >
+                      Produto
+                    </th>
+                    <th
+                      class="py-2 px-4 border-b border-gray-200 bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase"
+                    >
+                      Categoria
+                    </th>
+                    <th
+                      class="py-2 px-4 border-b border-gray-200 bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase"
+                    >
+                      Preço (R$)
+                    </th>
+                    <th
+                      class="py-2 px-4 border-b border-gray-200 bg-gray-50 text-center text-xs font-semibold text-gray-600 uppercase"
+                    >
+                      Estoque Cheio
+                    </th>
+                    <th
+                      class="py-2 px-4 border-b border-gray-200 bg-gray-50 text-center text-xs font-semibold text-gray-600 uppercase"
+                    >
+                      Estoque Vazio
+                    </th>
+                    <th
+                      class="py-2 px-4 border-b border-gray-200 bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+                    >
+                      Ações
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="produtosTableBody">
+                  <!-- Produtos serão carregados aqui -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal de Cadastro de Vendedor -->
+        <div
+          id="createUserModal"
+          class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden"
+        >
+          <div
+            class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white"
+          >
+            <h3 class="text-xl font-semibold text-gray-800 mb-4">
+              Novo Vendedor
+            </h3>
+            <form id="createUserForm">
+              <div class="mb-4">
+                <label
+                  for="createUserName"
+                  class="block text-gray-700 text-sm font-bold mb-2"
+                  >Nome Completo:</label
+                >
+                <input
+                  type="text"
+                  id="createUserName"
+                  required
+                  class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-green-500"
+                />
+              </div>
+              <div class="mb-4">
+                <label
+                  for="createUserLogin"
+                  class="block text-gray-700 text-sm font-bold mb-2"
+                  >Login (Usuário):</label
+                >
+                <input
+                  type="text"
+                  id="createUserLogin"
+                  required
+                  class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-green-500"
+                />
+              </div>
+              <div class="mb-6">
+                <label
+                  for="createUserPassword"
+                  class="block text-gray-700 text-sm font-bold mb-2"
+                  >Senha:</label
+                >
+                <input
+                  type="password"
+                  id="createUserPassword"
+                  required
+                  class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-green-500"
+                />
+              </div>
+              <div class="flex items-center justify-between">
+                <button
+                  type="submit"
+                  class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                >
+                  Cadastrar
+                </button>
+                <button
+                  type="button"
+                  onclick="closeModal('createUserModal')"
+                  class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Modal de Edição de Vendedor -->
+        <div
+          id="editUserModal"
+          class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden"
+        >
+          <div
+            class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white"
+          >
+            <h3 class="text-xl font-semibold text-gray-800 mb-4">
+              Editar Vendedor
+            </h3>
+            <form id="editUserForm">
+              <input type="hidden" id="editUserId" />
+              <div class="mb-4">
+                <label
+                  for="editUserName"
+                  class="block text-gray-700 text-sm font-bold mb-2"
+                  >Nome:</label
+                >
+                <input
+                  type="text"
+                  id="editUserName"
+                  name="nome"
+                  class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                />
+              </div>
+              <div class="mb-4">
+                <label
+                  for="editUserLogin"
+                  class="block text-gray-700 text-sm font-bold mb-2"
+                  >Login:</label
+                >
+                <input
+                  type="text"
+                  id="editUserLogin"
+                  name="usuario"
+                  class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                />
+              </div>
+              <div class="mb-6">
+                <label
+                  for="editUserPassword"
+                  class="block text-gray-700 text-sm font-bold mb-2"
+                  >Nova Senha (opcional):</label
+                >
+                <input
+                  type="password"
+                  id="editUserPassword"
+                  name="senha"
+                  class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                />
+              </div>
+              <div class="flex items-center justify-between">
+                <button
+                  type="submit"
+                  class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                >
+                  Salvar
+                </button>
+                <button
+                  type="button"
+                  onclick="closeModal('editUserModal')"
+                  class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Modal de Edição de Produto -->
+        <div
+          id="editProductModal"
+          class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden"
+        >
+          <div
+            class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white"
+          >
+            <h3 class="text-xl font-semibold text-gray-800 mb-4">
+              Editar Produto
+            </h3>
+            <form id="editProductForm">
+              <input type="hidden" id="editProductId" />
+              <div class="mb-4">
+                <label
+                  for="editProductPreco"
+                  class="block text-gray-700 text-sm font-bold mb-2"
+                  >Preço Unitário (R$):</label
+                >
+                <input
+                  type="number"
+                  step="0.01"
+                  id="editProductPreco"
+                  required
+                  class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700"
+                />
+              </div>
+              <div class="mb-4">
+                <label
+                  for="editProductEstoqueCheio"
+                  class="block text-gray-700 text-sm font-bold mb-2"
+                  >Estoque Cheio:</label
+                >
+                <input
+                  type="number"
+                  id="editProductEstoqueCheio"
+                  required
+                  class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700"
+                />
+              </div>
+              <div class="mb-6">
+                <label
+                  for="editProductEstoqueVazio"
+                  class="block text-gray-700 text-sm font-bold mb-2"
+                  >Estoque Vazio:</label
+                >
+                <input
+                  type="number"
+                  id="editProductEstoqueVazio"
+                  required
+                  class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700"
+                />
+              </div>
+              <div class="flex items-center justify-between">
+                <button
+                  type="submit"
+                  class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none"
+                >
+                  Salvar Alterações
+                </button>
+                <button
+                  type="button"
+                  onclick="closeModal('editProductModal')"
+                  class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded focus:outline-none"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="bg-gray-800 text-white p-4 text-center">
+        <p>&copy; 2024 Uá Gás & Água. Todos os direitos reservados.</p>
+      </footer>
+    </div>
+
+    <script>
+      const API_BASE_URL = window.location.origin; // Assumes API is on the same origin
+
+      document.addEventListener("DOMContentLoaded", () => {
+        checkAdminRole();
+        fetchVendedores();
+
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+          localStorage.removeItem("user");
+          window.location.href = "/"; // Redirect to login/POS page
+        });
+
+        document
+          .getElementById("createUserForm")
+          .addEventListener("submit", handleCreateUserSubmit);
+        document
+          .getElementById("editUserForm")
+          .addEventListener("submit", handleEditUserSubmit);
+        document
+          .getElementById("editProductForm")
+          .addEventListener("submit", handleEditProductSubmit);
+      });
+
+      // --- FUNÇÕES DE NAVEGAÇÃO ---
+      function closeModal(modalId) {
+        document.getElementById(modalId).classList.add("hidden");
+      }
+
+      function checkAdminRole() {
+        const userData = JSON.parse(localStorage.getItem("user"));
+        const userRole = userData ? userData.cargo : null;
+        if (userRole !== "ADMIN") {
+          Swal.fire({
+            icon: "error",
+            title: "Acesso Negado",
+            text: "Você não tem permissão para acessar esta página.",
+            confirmButtonText: "Voltar para o PDV",
+          }).then(() => {
+            window.location.href = "/";
+          });
+        }
+      }
+
+      function switchTab(tab) {
+        const sectionV = document.getElementById("sectionVendedores");
+        const sectionP = document.getElementById("sectionProdutos");
+        const tabV = document.getElementById("tabVendedores");
+        const tabP = document.getElementById("tabProdutos");
+
+        if (tab === "vendedores") {
+          sectionV.classList.remove("hidden");
+          sectionP.classList.add("hidden");
+          tabV.classList.add("border-blue-600");
+          tabP.classList.remove("border-blue-600");
+          fetchVendedores();
+        } else {
+          sectionV.classList.add("hidden");
+          sectionP.classList.remove("hidden");
+          tabV.classList.remove("border-blue-600");
+          tabP.classList.add("border-blue-600");
+          fetchProdutos();
+        }
+      }
+
+      // --- LÓGICA DE VENDEDORES ---
+      async function fetchVendedores() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/adm/vendedores`);
+          if (!response.ok) {
+            throw new Error("Erro ao buscar vendedores");
+          }
+          const vendedores = await response.json();
+          displayVendedores(vendedores);
+        } catch (error) {
+          console.error("Erro ao buscar vendedores:", error);
+          Swal.fire(
+            "Erro",
+            "Não foi possível carregar a lista de vendedores.",
+            "error",
+          );
+        }
+      }
+
+      function displayVendedores(vendedores) {
+        const tableBody = document.getElementById("vendedoresTableBody");
+        tableBody.innerHTML = ""; // Clear existing rows
+
+        vendedores.forEach((vendedor) => {
+          const row = tableBody.insertRow();
+          row.innerHTML = `
+                    <td class="py-2 px-4 border-b border-gray-200">${vendedor.nome}</td>
+                    <td class="py-2 px-4 border-b border-gray-200">${vendedor.usuario}</td>
+                    <td class="py-2 px-4 border-b border-gray-200">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${vendedor.ativo ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}">
+                            ${vendedor.ativo ? "Ativo" : "Inativo"}
+                        </span>
+                    </td>
+                    <td class="py-2 px-4 border-b border-gray-200">
+                        <button onclick="openEditModal('${vendedor.id}', '${vendedor.nome}', '${vendedor.usuario}')" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-1 px-3 rounded text-sm mr-2">Editar</button>
+                        ${
+                          vendedor.usuario !== "admin"
+                            ? `
+                            <button onclick="toggleUserStatus('${vendedor.id}', ${vendedor.ativo})" class="font-bold py-1 px-3 rounded text-sm ${vendedor.ativo ? "bg-red-500 hover:bg-red-600 text-white" : "bg-green-500 hover:bg-green-600 text-white"}">
+                                ${vendedor.ativo ? "Bloquear" : "Ativar"}
+                            </button>
+                        `
+                            : ""
+                        }
+                    </td>
+                `;
+        });
+      }
+
+      function openCreateModal() {
+        document.getElementById("createUserForm").reset();
+        document.getElementById("createUserModal").classList.remove("hidden");
+      }
+
+      async function handleCreateUserSubmit(event) {
+        event.preventDefault();
+        const nome = document.getElementById("createUserName").value;
+        const usuario = document.getElementById("createUserLogin").value;
+        const senha = document.getElementById("createUserPassword").value;
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/vendedores`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nome, usuario, senha }),
+          });
+
+          if (response.ok) {
+            Swal.fire({
+              icon: "success",
+              title: "Sucesso!",
+              text: "Novo vendedor cadastrado.",
+              timer: 1500,
+              showConfirmButton: false,
+            });
+            closeModal("createUserModal");
+            fetchVendedores();
+          } else {
+            const errorData = await response.json();
+            throw new Error(errorData.error || "Erro ao cadastrar vendedor.");
+          }
+        } catch (error) {
+          console.error("Erro:", error);
+          Swal.fire("Erro", error.message, "error");
+        }
+      }
+
+      // --- LÓGICA DE PRODUTOS ---
+      async function fetchProdutos() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/produtos`);
+          const produtos = await response.json();
+          displayProdutos(produtos);
+        } catch (error) {
+          console.error("Erro ao buscar produtos:", error);
+        }
+      }
+
+      function displayProdutos(produtos) {
+        const tableBody = document.getElementById("produtosTableBody");
+        tableBody.innerHTML = "";
+        let itensCriticos = [];
+
+        produtos.forEach((p) => {
+          const isLowStock = p.estoqueCheio < 15;
+          if (isLowStock) itensCriticos.push(p.categoria);
+
+          const row = tableBody.insertRow();
+          row.innerHTML = `
+                    <td class="py-2 px-4 border-b border-gray-200">${p.nome}</td>
+                    <td class="py-2 px-4 border-b border-gray-200">${p.categoria}</td>
+                    <td class="py-2 px-4 border-b border-gray-200 font-mono">R$ ${p.preco.toFixed(2)}</td>
+                    <td class="py-2 px-4 border-b border-gray-200 text-center ${isLowStock ? "text-red-600 font-bold bg-red-50" : ""}">${p.estoqueCheio}</td>
+                    <td class="py-2 px-4 border-b border-gray-200 text-center">${p.estoqueVazio}</td>
+                    <td class="py-2 px-4 border-b border-gray-200">
+                        <button onclick="openEditProductModal('${p.id}', ${p.preco}, ${p.estoqueCheio}, ${p.estoqueVazio})" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-1 px-3 rounded text-sm">Editar</button>
+                    </td>
+                `;
+        });
+
+        if (itensCriticos.length > 0) {
+          Swal.fire(
+            "Estoque Crítico!",
+            `Os seguintes produtos estão abaixo de 15 unidades: ${itensCriticos.join(", ")}`,
+            "warning",
+          );
+        }
+      }
+
+      function openEditProductModal(id, preco, cheio, vazio) {
+        document.getElementById("editProductId").value = id;
+        document.getElementById("editProductPreco").value = preco;
+        document.getElementById("editProductEstoqueCheio").value = cheio;
+        document.getElementById("editProductEstoqueVazio").value = vazio;
+        document.getElementById("editProductModal").classList.remove("hidden");
+      }
+
+      async function handleEditProductSubmit(event) {
+        event.preventDefault();
+        const id = document.getElementById("editProductId").value;
+        const preco = parseFloat(
+          document.getElementById("editProductPreco").value,
+        );
+        const estoqueCheio = parseInt(
+          document.getElementById("editProductEstoqueCheio").value,
+        );
+        const estoqueVazio = parseInt(
+          document.getElementById("editProductEstoqueVazio").value,
+        );
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/adm/produtos/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ preco, estoqueCheio, estoqueVazio }),
+          });
+
+          if (response.ok) {
+            Swal.fire({
+              icon: "success",
+              title: "Produto Atualizado!",
+              timer: 1500,
+              showConfirmButton: false,
+            });
+            closeModal("editProductModal");
+            fetchProdutos();
+          } else {
+            throw new Error("Erro ao atualizar produto.");
+          }
+        } catch (error) {
+          Swal.fire("Erro", error.message, "error");
+        }
+      }
+
+      // --- LÓGICA DE USUÁRIOS (Continuação) ---
+      function openEditModal(id, nome, usuario) {
+        document.getElementById("editUserId").value = id;
+        document.getElementById("editUserName").value = nome;
+        document.getElementById("editUserLogin").value = usuario;
+        document.getElementById("editUserPassword").value = ""; // Clear password field
+        document.getElementById("editUserModal").classList.remove("hidden");
+      }
+
+      async function handleEditUserSubmit(event) {
+        event.preventDefault();
+        const userId = document.getElementById("editUserId").value;
+        const userName = document.getElementById("editUserName").value;
+        const userLogin = document.getElementById("editUserLogin").value;
+        const userPassword = document.getElementById("editUserPassword").value;
+
+        const updateData = {
+          nome: userName,
+          usuario: userLogin,
+        };
+        if (userPassword) {
+          updateData.senha = userPassword;
+        }
+
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}/adm/vendedores/${userId}`,
+            {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(updateData),
+            },
+          );
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || "Erro ao atualizar vendedor.");
+          }
+
+          Swal.fire("Sucesso!", "Vendedor atualizado com sucesso.", "success");
+          document.getElementById("editUserModal").classList.add("hidden");
+          fetchVendedores(); // Refresh the list
+        } catch (error) {
+          console.error("Erro ao atualizar vendedor:", error);
+          Swal.fire("Erro", error.message, "error");
+        }
+      }
+
+      async function toggleUserStatus(id, currentStatus) {
+        const action = currentStatus ? "bloquear" : "ativar";
+        const confirmText = currentStatus
+          ? "Tem certeza que deseja bloquear este vendedor?"
+          : "Tem certeza que deseja ativar este vendedor?";
+        const successText = currentStatus
+          ? "Vendedor bloqueado com sucesso!"
+          : "Vendedor ativado com sucesso!";
+        const endpoint = currentStatus
+          ? `${API_BASE_URL}/adm/vendedores/${id}`
+          : `${API_BASE_URL}/adm/vendedores/${id}/ativar`;
+        const method = currentStatus ? "DELETE" : "PATCH";
+
+        Swal.fire({
+          title: "Confirmação",
+          text: confirmText,
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#3085d6",
+          cancelButtonColor: "#d33",
+          confirmButtonText: `Sim, ${action}!`,
+          cancelButtonText: "Cancelar",
+        }).then(async (result) => {
+          if (result.isConfirmed) {
+            try {
+              const response = await fetch(endpoint, {
+                method: method,
+                headers: {
+                  "Content-Type": "application/json",
+                },
+              });
+
+              if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(
+                  errorData.error || `Erro ao ${action} vendedor.`,
+                );
+              }
+
+              Swal.fire("Sucesso!", successText, "success");
+              fetchVendedores(); // Refresh the list
+            } catch (error) {
+              console.error(`Erro ao ${action} vendedor:`, error);
+              Swal.fire("Erro", error.message, "error");
+            }
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
