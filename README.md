@@ -67,4 +67,4 @@ Após executar o comando de _seed_, utilize as credenciais abaixo:
 
 ---
 
-Desenvolvido para otimizar a gestão de depósitos Sirinhaém.
+Desenvolvido para otimizar a gestão de depósitos pequenos de Gás de cozinha e Água mineral.
